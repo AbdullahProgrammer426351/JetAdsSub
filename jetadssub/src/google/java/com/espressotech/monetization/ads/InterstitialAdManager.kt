@@ -14,6 +14,9 @@ import com.yandex.mobile.ads.interstitial.InterstitialAd as YandexInterstitialAd
 import com.yandex.mobile.ads.interstitial.InterstitialAdEventListener
 import com.yandex.mobile.ads.interstitial.InterstitialAdLoadListener
 import com.yandex.mobile.ads.interstitial.InterstitialAdLoader
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.coroutines.resume
 
 /** Provider-neutral interstitial facade used by app call sites. */
 class InterstitialAdManager(private val adType: AdType) {
@@ -137,6 +140,29 @@ class InterstitialAdManager(private val adType: AdType) {
         }
         if (AdsGate.provider == AdsGate.AdProvider.YANDEX) showYandex(activity, continueOnce)
         else showGoogle(activity, continueOnce)
+    }
+
+    /** Wait for one load attempt, then show the ad or continue when loading fails/times out. */
+    suspend fun showWhenReady(
+        activity: Activity,
+        timeoutMs: Long = 5_000L,
+        onClose: (() -> Unit)? = null,
+    ) {
+        val loaded = if (isLoaded) {
+            true
+        } else {
+            withTimeoutOrNull(timeoutMs) {
+                suspendCancellableCoroutine { continuation ->
+                    loadWithCallback(
+                        activity = activity,
+                        onFailed = { if (continuation.isActive) continuation.resume(false) },
+                        onLoaded = { if (continuation.isActive) continuation.resume(true) },
+                    )
+                }
+            } == true
+        }
+
+        if (loaded) show(activity, onClose = onClose) else onClose?.invoke()
     }
 
     private fun showGoogle(activity: Activity, continueOnce: () -> Unit) {
