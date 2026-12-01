@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.compose)
+    id("maven-publish")
 }
 
 android {
@@ -15,12 +16,31 @@ android {
         create("google")
         create("huawei")
     }
+    publishing {
+        singleVariant("googleRelease") { withSourcesJar() }
+        singleVariant("huaweiRelease") { withSourcesJar() }
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
     buildFeatures { compose = true }
     packaging.resources.excludes += setOf("/META-INF/DEPENDENCIES", "/META-INF/LICENSE*", "/META-INF/NOTICE*")
+}
+
+afterEvaluate {
+    publishing {
+        publications {
+            create<MavenPublication>("googleRelease") {
+                from(components["googleRelease"])
+                artifactId = "jetadssub"
+            }
+            create<MavenPublication>("huaweiRelease") {
+                from(components["huaweiRelease"])
+                artifactId = "jetadssub-huawei"
+            }
+        }
+    }
 }
 
 dependencies {
