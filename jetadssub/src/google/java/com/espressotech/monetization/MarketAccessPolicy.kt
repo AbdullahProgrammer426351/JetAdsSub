@@ -20,9 +20,6 @@ object MarketAccessPolicy {
         @Suppress("UNUSED_PARAMETER") context: Context,
         debugProviderOverride: String? = null,
     ) {
-        if (initialized) return
-        initialized = true
-
         val locale = Locale.getDefault()
         val regionMatch = locale.country.equals("RU", ignoreCase = true)
         val timezone = TimeZone.getDefault().id
@@ -37,9 +34,15 @@ object MarketAccessPolicy {
         } else {
             null
         }
-        val useYandex = Monetization.isYandexAdsEnabled && Monetization.config.yandexAdUnitIds != null &&
-            (appliedOverride == AdsGate.AdProvider.YANDEX ||
-                appliedOverride == null && automaticUseYandex)
+        // Application initialization chooses the automatic provider first. A valid debug
+        // Activity-extra override may replace it until the ad SDK has started.
+        if (initialized && (appliedOverride == null || AdsGate.isSdkReady)) return
+        initialized = true
+
+        val yandexIdsConfigured = Monetization.config.yandexAdUnitIds != null
+        val useYandex = Monetization.isYandexAdsEnabled &&
+            (appliedOverride == AdsGate.AdProvider.YANDEX && Monetization.config.isDebug ||
+                yandexIdsConfigured && appliedOverride == null && automaticUseYandex)
 
         AdsGate.provider = if (appliedOverride == AdsGate.AdProvider.GOOGLE_MEDIATION &&
             Monetization.isAdMobAdsEnabled
