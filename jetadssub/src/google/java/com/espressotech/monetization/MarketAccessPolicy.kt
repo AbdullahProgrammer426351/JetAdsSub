@@ -15,6 +15,8 @@ object MarketAccessPolicy {
     const val DEBUG_PROVIDER_OVERRIDE_EXTRA = "ads_provider_override"
 
     private var initialized = false
+    var isDebugProviderOverrideActive: Boolean = false
+        private set
 
     fun initialize(
         @Suppress("UNUSED_PARAMETER") context: Context,
@@ -38,6 +40,7 @@ object MarketAccessPolicy {
         // Activity-extra override may replace it until the ad SDK has started.
         if (initialized && (appliedOverride == null || AdsGate.isSdkReady)) return
         initialized = true
+        isDebugProviderOverrideActive = Monetization.config.isDebug && appliedOverride != null
 
         val yandexIdsConfigured = Monetization.config.yandexAdUnitIds != null
         val useYandex = Monetization.isYandexAdsEnabled &&

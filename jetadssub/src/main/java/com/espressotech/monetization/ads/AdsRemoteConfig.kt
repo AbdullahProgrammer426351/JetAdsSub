@@ -3,6 +3,7 @@ package com.espressotech.monetization.ads
 import android.app.Activity
 import android.util.Log
 import com.espressotech.monetization.Monetization
+import com.espressotech.monetization.MarketAccessPolicy
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
 
@@ -56,7 +57,8 @@ object AdsRemoteConfig {
         AdsGate.isNativeEnabled = remoteConfig.getBoolean(nativeKey)
 
         // Never allow test ad IDs in non-debug builds, even if remote flag is true.
-        val useTestAds = remoteConfig.getBoolean(testAdsKey) && Monetization.config.isDebug
+        val useTestAds = Monetization.config.isDebug &&
+            (remoteConfig.getBoolean(testAdsKey) || MarketAccessPolicy.isDebugProviderOverrideActive)
         AdsId.applyIds(
             useGoogleTestAds = useTestAds,
             useYandexTestAds = useTestAds,
