@@ -4,7 +4,7 @@ Android library for store billing and ad handling used by Espresso Tech apps. It
 
 ## Add it to an app
 
-Publish a versioned Git tag and consume the library artifact from JitPack (the artifact path for this multi module repository is `com.github.<owner>.JetAdsSub:jetadssub:<version>`). Add JitPack to the consuming project's dependency repositories, then:
+Publish a versioned Git tag and consume the Google Play artifact from JitPack (`com.github.<owner>.JetAdsSub:jetadssub:<version>`). The Huawei AppGallery variant is published separately as `com.github.<owner>.JetAdsSub:jetadssub-huawei:<version>`. Each coordinate contains one store variant, so the consuming app does not need matching Gradle flavors.
 
 ```kotlin
 dependencies {
@@ -12,7 +12,7 @@ dependencies {
 }
 ```
 
-The app must select the matching `google` or `huawei` library flavor. The examples use the same `store` flavor dimension. Keep matching app and library variants (Google Play with `google`, Huawei AppGallery with `huawei`).
+Add JitPack and Yandex's Maven repository to dependency resolution; Huawei apps also need Huawei's Maven repository. For AppGallery, replace `jetadssub` with `jetadssub-huawei` in the dependency coordinate.
 
 Initialize once in the app's `Application.onCreate`; the library retains application context and selects its market policy there:
 
