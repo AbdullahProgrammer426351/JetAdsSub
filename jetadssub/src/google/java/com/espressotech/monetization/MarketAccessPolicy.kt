@@ -41,12 +41,16 @@ object MarketAccessPolicy {
             (appliedOverride == AdsGate.AdProvider.YANDEX ||
                 appliedOverride == null && automaticUseYandex)
 
-        AdsGate.provider = if (appliedOverride == AdsGate.AdProvider.GOOGLE_MEDIATION) {
+        AdsGate.provider = if (appliedOverride == AdsGate.AdProvider.GOOGLE_MEDIATION &&
+            Monetization.isAdMobAdsEnabled
+        ) {
             AdsGate.AdProvider.GOOGLE_MEDIATION
         } else if (useYandex) {
             AdsGate.AdProvider.YANDEX
-        } else {
+        } else if (Monetization.isAdMobAdsEnabled) {
             AdsGate.AdProvider.GOOGLE_MEDIATION
+        } else {
+            AdsGate.AdProvider.STORE
         }
         Log.i(
             "MarketAccessPolicy",

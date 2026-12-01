@@ -11,6 +11,10 @@ object Monetization {
         private set
     var isYandexAdsEnabled: Boolean = true
         private set
+    var isAdMobAdsEnabled: Boolean = true
+        private set
+    var isMetaMediationEnabled: Boolean = true
+        private set
 
     val isInitialized: Boolean get() = storedConfig != null
 
@@ -29,11 +33,15 @@ object Monetization {
         config: MonetizationConfig,
         enableHuaweiAds: Boolean = true,
         enableYandexAds: Boolean = true,
+        enableAdMobAds: Boolean = true,
+        enableMetaMediation: Boolean = true,
     ) {
         appContext = context.applicationContext
         storedConfig = config
         isHuaweiAdsEnabled = enableHuaweiAds
         isYandexAdsEnabled = enableYandexAds
+        isAdMobAdsEnabled = enableAdMobAds
+        isMetaMediationEnabled = enableMetaMediation
         MarketAccessPolicy.initialize(context.applicationContext)
     }
 }

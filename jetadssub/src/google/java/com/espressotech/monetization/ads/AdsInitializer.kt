@@ -26,6 +26,12 @@ object AdsInitializer {
                 }
             }
             AdsGate.AdProvider.GOOGLE_MEDIATION -> {
+                if (!Monetization.isAdMobAdsEnabled) return
+                if (!Monetization.isMetaMediationEnabled) {
+                    // This legacy GMA SDK API suppresses mediation adapter initialization before
+                    // the first request. Meta is the only bundled mediation adapter in this SDK.
+                    MobileAds.disableMediationAdapterInitialization(activity.applicationContext)
+                }
                 // Google supported requests immediately after initialize() in the original
                 // pre-Yandex implementation; its SDK queues work while initialization finishes.
                 MobileAds.initialize(activity)

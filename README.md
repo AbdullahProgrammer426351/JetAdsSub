@@ -32,10 +32,12 @@ Monetization.initialize(
     ),
     enableHuaweiAds = true,
     enableYandexAds = true,
+    enableAdMobAds = true,
+    enableMetaMediation = true,
 )
 ```
 
-The two provider switches default to `true`; pass `false` to disable either provider. Product IDs and ad unit IDs remain app supplied. Set `russianMarketUsesAdsInsteadOfSubscription` to grant effective premium access without a store purchase in the Russian market. Google builds select Yandex when the device region is RU or its timezone is a recognized Russian timezone, provided Yandex IDs and the enable switch are present. Language alone does not select Yandex. A debug-only `ads_provider_override` Activity extra accepts `google` or `yandex`.
+The switches default to `true`; pass `false` to disable a provider. Google and Yandex are selected as providers according to Russian market detection and the switches. AdMob is the Google provider; Meta Audience Network is bundled as its AdMob mediation adapter. Setting `enableMetaMediation = false` disables mediation adapter initialization before AdMob initializes (Meta is the only mediation adapter bundled here). Product IDs and production ad unit IDs remain app supplied. Set `russianMarketUsesAdsInsteadOfSubscription` to grant effective premium access without a store purchase in the Russian market. Google builds select Yandex when the device region is RU or its timezone is a recognized Russian timezone, provided Yandex IDs and the enable switch are present. Language alone does not select Yandex. A debug-only `ads_provider_override` Activity extra accepts `google` or `yandex`.
 
 SDK initialization that needs an Activity stays in the Activity flow. After the host has resolved subscription entitlement, initialize Remote Config and consent, then invoke `AdsInitializer.initialize(activity)` from the consent completion callback. This avoids requesting ads before consent and keeps Activity lifecycle ownership with the app. The library owns the SDK calls and preload behavior.
 
@@ -43,7 +45,7 @@ Create `SubscriptionViewModel` after `Monetization.initialize`. Its `uiState` ex
 
 ## Build variants
 
-The library has `google` and `huawei` product flavors. Google Ads, Yandex, Google Play Billing, and UMP dependencies are confined to `google`; Huawei Ads and IAP dependencies are confined to `huawei`. Both use the same public package and config. Firebase Remote Config is used for the debug test-ad switch. Apps using ads should include the Firebase configuration required by their app setup.
+The library has `google` and `huawei` product flavors. Google Ads, Yandex, Meta's AdMob mediation adapter, Google Play Billing, and UMP dependencies are confined to `google`; Huawei Ads and IAP dependencies are confined to `huawei`. Both use the same public package and config. Firebase Remote Config keys use `<suffix>_<remoteConfigPrefix>`: `bannerAdStatus`, `nativeAdStatus`, `interstitialAdStatus`, `frequencyinterstitialAdStatus`, `appOpenAdStatus`, and `frequency_appOpenAdStatus` toggle individual formats; `enableTestAds` selects library test IDs. Status flags default to enabled. The test-ID flag defaults to enabled locally but is honored only in debug builds; release always uses production IDs. The test Google Mobile Ads, Yandex, and Huawei IDs are hardcoded in the library. Apps using ads should include the Firebase configuration required by their app setup.
 
 ## Source
 
