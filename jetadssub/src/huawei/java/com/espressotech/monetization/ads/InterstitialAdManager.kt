@@ -5,6 +5,9 @@ import android.util.Log
 import com.huawei.hms.ads.AdListener
 import com.huawei.hms.ads.AdParam
 import com.huawei.hms.ads.InterstitialAd
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.coroutines.resume
 
 class InterstitialAdManager(private val adType: AdType) {
     enum class AdType { NORMAL, FREQUENCY }
@@ -84,6 +87,29 @@ class InterstitialAdManager(private val adType: AdType) {
             }
         }
         ad.loadAd(AdParam.Builder().build())
+    }
+
+    /** Wait for one load attempt, then show the ad or continue when loading fails/times out. */
+    suspend fun showWhenReady(
+        activity: Activity,
+        timeoutMs: Long = 5_000L,
+        onClose: (() -> Unit)? = null,
+    ) {
+        val loaded = if (isLoaded) {
+            true
+        } else {
+            withTimeoutOrNull(timeoutMs) {
+                suspendCancellableCoroutine { continuation ->
+                    loadWithCallback(
+                        activity = activity,
+                        onFailed = { if (continuation.isActive) continuation.resume(false) },
+                        onLoaded = { if (continuation.isActive) continuation.resume(true) },
+                    )
+                }
+            } == true
+        }
+
+        if (loaded) show(activity, onClose = onClose) else onClose?.invoke()
     }
 
     fun show(
